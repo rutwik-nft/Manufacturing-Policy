@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F9EE2F'/%3E%3Cpath d='M5 26V14h6v12M13 26V6h5v20M20 26V11l7 5v10' fill='%23111'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main" data-skip>Skip to the page content</a>
@@ -28,12 +28,12 @@
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <div id="toast" class="toast" hidden></div>
 <script>
-var SITE={d:{},w:{},add:function(k,o){SITE.d[k]=o},load:function(k){if(SITE.d[k])return Promise.resolve(SITE.d[k]);if(SITE.w[k])return SITE.w[k];return SITE.w[k]=new Promise(function(ok,no){var s=document.createElement('script');s.src='data/'+k+'.js';s.onload=function(){SITE.d[k]?ok(SITE.d[k]):no(new Error('Could not read '+k))};s.onerror=function(){delete SITE.w[k];s.remove();no(new Error('Could not load data/'+k+'.js. Check that the whole site folder was uploaded.'))};document.head.appendChild(s)})}};
+var SITE={d:{},w:{},add:function(k,o){SITE.d[k]=o},load:function(k){if(SITE.d[k])return Promise.resolve(SITE.d[k]);if(SITE.w[k])return SITE.w[k];return SITE.w[k]=new Promise(function(ok,no){var s=document.createElement('script');s.src=k.split('/').pop()+'.js';s.onload=function(){SITE.d[k]?ok(SITE.d[k]):no(new Error('Could not read '+k))};s.onerror=function(){delete SITE.w[k];s.remove();no(new Error('Could not load data/'+k+'.js. Check that the whole site folder was uploaded.'))};document.head.appendChild(s)})}};
 </script>
-<script src="assets/engine.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/views.js"></script>
-<script src="assets/chat.js"></script>
+<script src="engine.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script src="views.js?v=2"></script>
+<script src="chat.js?v=2"></script>
 <script>APP.start()</script>
 </body>
 </html>

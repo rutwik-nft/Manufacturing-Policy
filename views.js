@@ -6,7 +6,7 @@ const plural = (n, a, b) => n + " " + (n === 1 ? a : b || a + "s");
 const kind = () => (A.P.ptype === "Brownfield" ? "expansion" : "new plant");
 const me = () => SECT[A.P.sector].n.replace(/^Captive.*/, "Captive energy") + " · " + A.P.state + " · " + (A.P.ptype === "Brownfield" ? "Expansion" : "New plant");
 const head = (t, lead) => "<header><h1>" + t + "</h1>" + (lead ? '<p class="lead">' + lead + "</p>" : "") + "</header>";
-const file = (n) => "downloads/" + encodeURIComponent(n);
+const file = (n) => "" + encodeURIComponent(n);
 const srcBook = (w, s) => '<p class="src">Source: <a href="#library-book-' + w.k + "-" + w.data.sheets.findIndex((x) => x.n === s) + '">' + esc(A.WBN[w.k]) + ", sheet “" + esc(s) + "”</a></p>";
 const kv = (rows) => '<dl class="kv">' + rows.filter((r) => r[1] !== "" && r[1] !== null && r[1] !== undefined).map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd>").join("") + "</dl>";
 const ref = (t, l) => linkify(t === null || t === undefined ? "" : String(t), l);
