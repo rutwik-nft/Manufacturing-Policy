@@ -254,7 +254,7 @@ function gridSheet(w, name) {
   for (const a in d.c) { const x = XR(a); if (hid.has(x[0])) continue; const v = d.c[a]; if (!canEdit(v) && w.text(name, a) === "") continue; (rows[x[1]] = rows[x[1]] || {})[x[0]] = a; mc = Math.max(mc, x[0]); mr = Math.max(mr, x[1]); }
   const cols = []; for (let i = 1; i <= mc; i++) if (!hid.has(i)) cols.push(i);
   const sp = {}, cov = new Set(); for (const m of d.m || []) { const a = XR(m), n = cols.filter((c) => c >= a[0] && c <= a[2]).length; sp[XL.colStr(a[0]) + a[1]] = [n, a[3] - a[1] + 1]; for (let r = a[1]; r <= a[3]; r++) for (let q = a[0]; q <= a[2]; q++) if (r !== a[1] || q !== a[0]) cov.add(q + ":" + r); }
-  const BG = { "1F3864": "background:#141414;color:#fff;font-weight:650", D9E1F2: "background:#F5D34F;font-weight:650", EEF3FA: "background:#f4f3ef", C00000: "background:#D51D25;color:#fff", FFC000: "background:#F68529", "70AD47": "background:#cfe8d5", "2E75B6": "background:#e9e8e3", F4B183: "background:#F68529", FFE699: "background:#F5D34F", C6EFCE: "background:#e2f1e6" };
+  const BG = { "1F3864": "background:var(--lead);color:var(--bg);font-weight:600", D9E1F2: "background:var(--t2);font-weight:600", EEF3FA: "background:var(--alt)", C00000: "background:var(--heat3);color:#fff", FFC000: "background:var(--heat2)", "70AD47": "background:var(--okb)", "2E75B6": "background:var(--infob)", F4B183: "background:var(--heat2)", FFE699: "background:var(--midb)", C6EFCE: "background:var(--okb)" };
   let h = '<div class="tw grid-sheet" tabindex="0" role="region" aria-label="' + esc(name) + ' sheet"><table><thead><tr><th class="ax"></th>' + cols.map((c) => '<th class="ax" scope="col">' + XL.colStr(c) + "</th>").join("") + "</tr></thead><tbody>";
   for (let r = 1; r <= mr; r++) {
     if (!rows[r]) continue; h += '<tr><th class="ax" scope="row">' + r + "</th>";
@@ -302,8 +302,25 @@ const cite = (doc, p, href) => '<p class="src">Source: <a href="' + href + '">' 
 /* ---------- small charts ---------- */
 function bars(items, o) {
   o = o || {}; const max = Math.max(1, ...items.map((x) => Math.abs(x.v))), top = o.low ? Math.min(...items.map((x) => x.v)) : Math.max(...items.map((x) => x.v));
-  return '<ul class="bars">' + items.map((x) => '<li class="' + (x.n === P.state && !o.plain ? "me2" : x.v === top ? "best" : "") + '"><span>' + (x.href ? '<a href="' + x.href + '">' + esc(x.n) + "</a>" : esc(x.n)) + '</span><span class="t"><i style="width:' + Math.max(0, x.v) / max * 70 + '%"></i><b>' + esc(x.l) + "</b></span>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</li>").join("") + "</ul>";
+  return '<ul class="bars' + (o.wide ? " wide" : "") + '">' + items.map((x) => '<li class="' + (x.n === P.state && !o.plain ? "me2" : x.v === top && !o.plain ? "best" : "") + '"><span>' + (x.href ? '<a href="' + x.href + '">' + esc(x.n) + "</a>" : esc(x.n)) + '</span><span class="t"><i style="width:' + Math.max(0, x.v) / max * 72 + '%"></i><b>' + esc(x.l) + "</b></span>" + (x.s ? "<small>" + esc(x.s) + "</small>" : "") + "</li>").join("") + "</ul>";
 }
+/* stacked bars: keys = [[name, colour or "gone"]], rows = {n, v:[…], l, href} */
+const HUE = ["var(--red)", "var(--gold)", "var(--grn)", "var(--vio)", "var(--org)", "var(--rose)"];
+const keyList = (keys) => '<ul class="key">' + keys.map((k) => '<li><i class="' + (k[1] === "gone" ? "gone" : "") + '"' + (k[1] === "gone" ? "" : ' style="background:' + k[1] + '"') + "></i>" + esc(k[0]) + "</li>").join("") + "</ul>";
+function stacked(keys, rows, o) {
+  o = o || {}; const max = Math.max(1, ...rows.map((r) => r.v.reduce((s, v) => s + Math.max(0, v), 0))), f = o.f || String;
+  return (o.nokey ? "" : keyList(keys)) + '<ul class="bars' + (o.wide ? " wide" : "") + '">' + rows.map((r) => '<li class="' + (r.n === P.state ? "me2" : "") + '"><span>' + (r.href ? '<a href="' + r.href + '">' + esc(r.n) + "</a>" : esc(r.n)) + '</span><span class="t stk">' + r.v.map((v, i) => v > 0 ? '<i class="' + (keys[i][1] === "gone" ? "gone" : "seg") + '" data-tip="' + esc(r.n + ". " + keys[i][0] + ": " + f(v)) + '" style="width:' + v / max * (o.w || 72) + "%" + (keys[i][1] === "gone" ? "" : ";background:" + (r.c && i === 0 ? r.c : keys[i][1])) + '"></i>' : "").join("") + "<b>" + esc(r.l) + "</b></span></li>").join("") + "</ul>";
+}
+const more = (t, h) => '<details class="more"><summary>' + t + '</summary><div class="stack">' + h + "</div></details>";
+const IC = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>', menu: '<path d="M4 8h16M4 16h16"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>',
+  chat: '<path d="M12 3.5c5 0 9 3.300 9 7.5s-4 7.5-9 7.5c-1 0-2-.1-2.900-.4L4.5 20.5l1-3.800C3.900 15.300 3 13.300 3 11c0-4.200 4-7.5 9-7.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01" stroke-width="2.6"/>',
+  help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.600 9.5a2.5 2.5 0 1 1 3.5 2.300c-.8.4-1.100.9-1.100 1.700M12 16.5h.01"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>', again: '<path d="M4.5 12a7.5 7.5 0 1 0 2.300-5.400M4.5 4.5v3.800h3.800"/>',
+  map: '<path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.300"/>', doc: '<path d="M6 3.5h8l4 4v13H6zM9 12h6M9 16h6"/>', time: '<path d="M4 6h9M8 12h10M5 18h7"/>', check: '<path d="M4 12.5l5 5L20 6.5"/>',
+  coin: '<path d="M7 5h10M7 9h10M8 5c7 0 7 8 0 8H7l7 7"/>', shield: '<path d="M12 3.5l7.5 3v5.5c0 4.5-3 7.5-7.5 9-4.5-1.5-7.5-4.5-7.5-9V6.5z"/><path d="M12 8.5v4M12 15.800h.01"/>', cal: '<path d="M4 6h16v14H4zM4 10.5h16M8 3.5V7M16 3.5V7"/>', book: '<path d="M4 5c3-1 6-.5 8 1.5C14 4.5 17 4 20 5v13.5c-3-1-6-.5-8 1.5-2-2-5-2.5-8-1.5zM12 6.5V20"/>', down: '<path d="M6 9.5l6 6 6-6"/>',
+};
+const ic = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + "</svg>";
 
 /* ---------- shell ---------- */
 const TABS = [["start", "Start"], ["compare", "Compare"], ["approvals", "Approvals"], ["timeline", "Timeline"], ["tracker", "Tracker"], ["incentives", "Incentives"], ["risks", "Risks"], ["compliance", "Compliance"], ["actions", "Next actions"], ["sectors", "Sectors"], ["states", "States"], ["library", "Library"]];
@@ -311,32 +328,36 @@ const views = {};
 const opt = (l, v) => l.map((x) => { const [a, b] = Array.isArray(x) ? x : [x, x]; return '<option value="' + esc(a) + '"' + (String(a) === String(v) ? " selected" : "") + ">" + esc(b) + "</option>"; }).join("");
 const SO = Object.keys(SECT).map((k) => [k, SECT[k].n]), PO = [["Greenfield", "New plant"], ["Brownfield", "Expansion"]];
 function bar() {
-  const el = $("#proj"), a = document.activeElement, fk = el.contains(a) && a.dataset.p;
-  el.innerHTML = '<div class="proj-in"><form><label class="fld">Sector<select data-p="sector">' + opt(SO, P.sector) + '</select></label><label class="fld">State<select data-p="state">' + opt(STATES, P.state) + '</select></label><label class="fld">Project<select data-p="ptype">' + opt(PO, P.ptype) + '</select></label><label class="fld">Start date<input type="date" data-p="start" value="' + iso(P.start) + '"></label></form><div class="figs" id="figs"></div></div>';
+  const el = $("#proj"), a = document.activeElement, fk = el.contains(a) && a.dataset.p, L = (t) => "<span>" + t + "</span>";
+  el.innerHTML = '<div class="proj-in"><button type="button" class="pick" data-act="pickbar" aria-expanded="' + el.classList.contains("open") + '">' + esc(SECT[P.sector].x === "energy" ? "Captive energy" : SECT[P.sector].n) + ", " + esc(P.state) + ", " + (P.ptype === "Brownfield" ? "expansion" : "new plant") + ic("down") + '</button><form aria-label="Your project"><label class="fld">' + L("Sector") + '<select data-p="sector">' + opt(SO, P.sector) + '</select></label><label class="fld">' + L("State") + '<select data-p="state">' + opt(STATES, P.state) + '</select></label><label class="fld">' + L("Project type") + '<select data-p="ptype">' + opt(PO, P.ptype) + '</select></label><label class="fld">' + L("Start date") + '<input type="date" data-p="start" value="' + iso(P.start) + '"></label></form><div class="figs" id="figs"></div></div>';
   if (fk) { const n = $('[data-p="' + fk + '"]', el); if (n) n.focus(); }
   facts().then((F) => {
-    $("#figs").innerHTML = [["#approvals", F.scope, "approvals apply"], ["#timeline", F.me.months + " months", "to production"], ["#incentives", F.me.npv > 0 ? cr(F.me.npv) : "None", "state incentives today"], ["#risks", F.crit, "critical risks"]].map((x) => '<a href="' + x[0] + '"><b class="num">' + esc(x[1]) + "</b><span>" + x[2] + "</span></a>").join("");
+    $("#figs").innerHTML = [["#approvals", F.scope, "approvals"], ["#timeline", F.me.months, "months"], ["#incentives", F.me.npv > 0 ? cr(F.me.npv) : "No", "incentives"], ["#risks", F.crit, "critical risks"]].map((x) => '<a href="' + x[0] + '"><b class="num">' + esc(x[1]) + "</b><span>" + x[2] + "</span></a>").join("");
   }).catch(() => {});
 }
 function shell() {
-  $("#tabs").innerHTML = TABS.map((t) => '<li><a href="#' + t[0] + '">' + t[1] + "</a></li>").join("");
-  $("#foot").innerHTML = '<div><div><h2>Plant Setup Guide</h2><p>A live project by Kankala Rutwik, Poorvee Jain and Sanchi Ranka.</p></div><div><h2>What it rests on</h2><p>Files dated 27 December 2026, version 3.0. Check every approval with the issuing authority before you file. <a href="#library">Open the files</a></p></div><div><h2>Your entries</h2><p>Saved in this browser only. <a href="#library-saved">Export, import or clear them</a></p></div></div>';
+  $("#tabs").innerHTML = TABS.map((t) => '<li><a href="#' + t[0] + '"><span>' + t[1] + "</span></a></li>").join("");
+  $("#menu").innerHTML = ic("menu"); $("#look").innerHTML = ic("search"); $(".askbtn").innerHTML = ic("chat") + "<span>Need help?</span>"; themeIcon();
+  $("#foot").innerHTML = '<div><div><h2>Plant Setup Guide</h2><p>A live project by Kankala Rutwik, Poorvee Jain and Sanchi Ranka.</p></div><div><h2>What it rests on</h2><p>Files dated 27 December 2026, version 3.0. Check every approval with the issuing authority before you file. <a href="#library">Open the files</a></p></div><div><h2>Your entries</h2><p>Saved in this browser only. <a href="#library-saved">Export, import or clear them</a></p></div><div><h2>Take it with you</h2><p><a href="#brief">One-page project brief</a>, ready to print or save as PDF. State outlines: <a href="https://github.com/datameet/maps" rel="noopener">DataMeet</a>, CC BY 4.0.</p></div></div>';
 }
+const dark = () => document.documentElement.dataset.theme === "dark";
+function themeIcon() { const b = $("#theme"); b.innerHTML = ic(dark() ? "sun" : "moon"); b.setAttribute("aria-label", dark() ? "Switch to light mode" : "Switch to dark mode"); b.title = b.getAttribute("aria-label"); }
 let tm; function say(t) { $("#live").textContent = t; const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(tm); tm = setTimeout(() => (e.hidden = true), 3200); }
 const next = (t, href, l) => '<div class="next"><p>' + t + '</p><a class="btn p" href="' + href + '">' + l + "</a></div>";
 const sub = (view, list, cur) => '<nav aria-label="Sections of this tab"><ul class="sub">' + list.map((x) => '<li><a href="#' + view + (x[0] ? "-" + x[0] : "") + '"' + (x[0] === cur ? ' aria-current="page"' : "") + ">" + x[1] + "</a></li>").join("") + "</ul></nav>";
 
+const menu = (v) => { const t = $(".tabs"), o = v === undefined ? !t.classList.contains("open") : v; t.classList.toggle("open", o); const b = $("#menu"); b.setAttribute("aria-expanded", o); b.innerHTML = ic(o ? "close" : "menu"); document.documentElement.style.overflow = o ? "hidden" : ""; };
 let seq = 0, last = "";
 const parse = () => { const h = decodeURIComponent(location.hash.slice(1)) || "start", i = h.indexOf("-"); return i < 0 ? [h, ""] : [h.slice(0, i), h.slice(i + 1)]; };
 async function render(keep) {
   const me = ++seq, main = $("#main"); let [v, a] = parse(); if (!views[v]) { v = "start"; a = ""; }
   const y = scrollY, sc = keep ? $$(".tw", main).map((t) => [t.scrollLeft, t.scrollTop]) : [], ae = document.activeElement, fr = keep && ae && ae.dataset && (ae.dataset.ref ? '[data-ref="' + CSS.escape(ae.dataset.ref) + '"]' : ae.dataset.s ? '[data-s="' + CSS.escape(ae.dataset.s) + '"]' : ae.dataset.p && main.contains(ae) ? '#main [data-p="' + ae.dataset.p + '"]' : ""), op = keep ? $$("details", main).map((d) => d.open) : [];
-  $$("#tabs a").forEach((x) => { if (x.hash === "#" + v) { x.setAttribute("aria-current", "page"); if (!keep) x.scrollIntoView({ block: "nearest", inline: "center" }); } else x.removeAttribute("aria-current"); });
-  $("#proj").hidden = v === "start";
+  $$("#tabs a").forEach((x) => { if (x.hash === "#" + v) { x.setAttribute("aria-current", "page");  } else x.removeAttribute("aria-current"); });
+  $("#proj").hidden = v === "start" || v === "brief"; if (!keep) menu(false);
   if (!keep && v !== last) main.innerHTML = '<p class="loading">Loading…</p>';
-  let h; try { await SITE.load("core"); const w2 = await book(P.sector, "d2"), w5 = await book(P.sector, "d5"); trackIds = new Set(Object.keys(w2.rows)); riskIds = new Set(Object.keys(colB(w5, "Risk Register", 5))); h = await views[v](a); }
+  let h; try { await Promise.all([SITE.load("core"), SITE.load("map")]); const w2 = await book(P.sector, "d2"), w5 = await book(P.sector, "d5"); trackIds = new Set(Object.keys(w2.rows)); riskIds = new Set(Object.keys(colB(w5, "Risk Register", 5))); h = await views[v](a); }
   catch (e) { console.error(e); h = "<h1>This page did not load</h1><p>" + esc(e.message) + '</p><p><button class="btn" data-act="reload">Try again</button></p>'; }
-  if (me !== seq) return; main.innerHTML = h; last = v;
+  if (me !== seq) return; main.innerHTML = h; last = v; main.classList.toggle("still", !!keep); if (!keep) { main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter"); }
   const h1 = $("h1", main); document.title = (h1 ? h1.textContent + " | " : "") + "Plant Setup Guide";
   $$("[data-filter]", main).forEach((i) => i.value && filter(i));
   if (keep) { if (op.length) $$("details", main).forEach((d, i) => { if (op[i] !== undefined) d.open = op[i]; }); $$(".tw", main).forEach((t, i) => { if (sc[i]) { t.scrollLeft = sc[i][0]; t.scrollTop = sc[i][1]; } }); scrollTo(0, y); if (fr) { const n = $(fr); if (n) n.focus({ preventScroll: true }); } }
@@ -365,9 +386,28 @@ const acts = {
   export() { download("plant-setup-entries-" + iso(today()) + ".json", JSON.stringify(P, null, 1), "application/json"); say("Entries exported"); },
   import() { const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.onchange = async () => { try { const o = JSON.parse(await i.files[0].text()); if (o.v !== 1 || !SECT[o.sector] || !STATES.includes(o.state)) throw 0; P = Object.assign(fresh(), o); APP.P = P; await changed("Entries imported"); } catch (e) { say("That file is not an export from this site. Nothing was changed."); } }; i.click(); },
 };
+acts.menu = () => menu();
+acts.pickbar = (b) => { const o = $("#proj").classList.toggle("open"); b.setAttribute("aria-expanded", o); };
+acts.theme = () => { const t = dark() ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem(KEY + "-theme", t); } catch (e) { /* stays for this visit */ } themeIcon(); };
+/* quick search: results as you type, "/" or Ctrl K opens it */
+let ft;
+function finder() { const d = $("#finder"); if (!d.open) d.showModal(); const q = $("#q"); q.value = ""; q.focus(); hits(""); }
+acts.finder = finder; acts.unfind = () => $("#finder").close();
+async function hits(q) {
+  const el = $("#hits"), n = q.toLowerCase(), row = (h, t, s) => '<a href="' + h + '">' + esc(t) + (s ? "<small>" + esc(s) + "</small>" : "") + "</a>";
+  const pages = TABS.filter((t) => n && t[1].toLowerCase().includes(n)).map((t) => row("#" + t[0], t[1], "Page"));
+  if (!q) { el.innerHTML = "<p>Go to</p>" + [["#compare", "Compare the seven states"], ["#approvals", "What you must file"], ["#tracker-register", "Update an approval’s status"], ["#incentives-deadline", "Check an incentive deadline"], ["#library", "Open the documents and Excel files"], ["#brief", "Print a one-page brief"]].map((x) => row(x[0], x[1])).join(""); return; }
+  const R = await APP.search(q, 8); if ($("#q").value.trim() !== q) return;
+  el.innerHTML = pages.join("") + R.map((r) => row(r.href, r.t.slice(0, 110), r.src)).join("") || "<p>Nothing matches. Try fewer or different words.</p>";
+}
 function wire() {
+  addEventListener("keydown", (e) => { if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) { e.preventDefault(); finder(); } if (e.key === "Escape" && $(".tabs").classList.contains("open")) { menu(false); $("#menu").focus(); } });
+  $("#q").addEventListener("input", (e) => { clearTimeout(ft); const q = e.target.value.trim(); ft = setTimeout(() => hits(q), 160); });
+  $("#finder").addEventListener("click", (e) => { if (e.target.id === "finder" || e.target.closest("#hits a")) $("#finder").close(); });
+  const tip = $("#tip"), show = (e) => { const t = e.target.closest && e.target.closest("[data-tip]"); if (!t) { tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; const r = t.getBoundingClientRect(), w = tip.offsetWidth; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tip.style.top = (r.top > 60 ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + "px"; };
+  document.addEventListener("pointerover", show); document.addEventListener("focusin", show); addEventListener("scroll", () => (tip.hidden = true), { passive: true, capture: true });
   addEventListener("hashchange", () => { render(); });
-  document.addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "find") { APP.q = $("#q").value.trim(); if (APP.q) { if (location.hash === "#search") render(); else location.hash = "search"; } } });
+  document.addEventListener("submit", (e) => { e.preventDefault(); if (e.target.id === "find") { APP.q = $("#q").value.trim(); if (APP.q) { $("#finder").close(); if (location.hash === "#search") render(); else location.hash = "search"; } } });
   document.addEventListener("click", (e) => {
     const s = e.target.closest("[data-skip]"); if (s) { e.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); return; }
     const c = e.target.closest("[data-csv]"); if (c) return csv(c.dataset.csv);
@@ -386,7 +426,7 @@ function wire() {
   });
 }
 const APP = window.APP = {
-  $, $$, esc, slug, SECT, STATES, WBN, get P() { return P; }, set P(v) {}, book, books, facts, tracker, edit, linkify, chip, field, regions, region, table, sheet, gridSheet, plainTable, blocks, section, docs, doc, cite, bars, views, sub, next, say, iso, unIso, dt, nf, cr, today, acts, set: {}, render, changed, save, opt, SO, PO, core: CORE, pushes, gates, TABS, colB, download, fresh, memory: () => memoryOK,
+  $, $$, esc, slug, SECT, STATES, WBN, get P() { return P; }, set P(v) {}, book, books, facts, tracker, edit, linkify, chip, field, regions, region, table, sheet, gridSheet, plainTable, stacked, keyList, HUE, more, ic, blocks, section, docs, doc, cite, bars, views, sub, next, say, iso, unIso, dt, nf, cr, today, acts, set: {}, render, changed, save, opt, SO, PO, core: CORE, pushes, gates, TABS, colB, download, fresh, memory: () => memoryOK,
   get trackIds() { return trackIds; }, get riskIds() { return riskIds; },
   start() { readSaved(); APP.P = P; wire(); shell(); SITE.load("core").then(() => { bar(); render(); }).catch((e) => { $("#main").innerHTML = "<h1>The data did not load</h1><p>" + esc(e.message) + "</p>"; }); },
 };

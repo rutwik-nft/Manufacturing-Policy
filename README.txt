@@ -25,13 +25,15 @@ OPTION 2: GITHUB PAGES
 On a free GitHub account the repository must be public for Pages to work.
 1. Sign in at https://github.com and create a new public repository.
 2. Unzip plant-setup-guide.zip on your computer. On the repository page choose "uploading an existing file".
-3. Open the plant-setup-guide folder, select everything INSIDE it (index.html,
-   README.txt and the folders assets, data and downloads), and drag it in.
-   If GitHub says there are too many files, upload the downloads folder second.
+3. Open the unzipped folder, select every file INSIDE it and drag them in.
+   All files sit side by side, with no folders. If GitHub says there are too
+   many files, upload them in two goes.
 4. Press "Commit changes".
 5. Open Settings, then Pages. Under "Branch" choose main and / (root). Save.
 6. Wait a few minutes. The address appears at the top of the Pages screen.
 index.html must sit at the top level of the repository, not inside a folder.
+To update later: Add file, Upload files, drag in the new loose files, Commit.
+Files with the same name are replaced.
 
 
 GOOD TO KNOW
@@ -42,3 +44,8 @@ GOOD TO KNOW
   nothing. It works the same on Netlify, GitHub Pages and your own computer.
 - The site shows version 3.0 of the files, dated 27 December 2026. It does not
   update itself when a law or a policy changes.
+- The sun and moon button switches between light and dark. The site starts in
+  whichever your device uses.
+- The plant pictures are illustrations, not drawings of a real plant.
+- State outlines: DataMeet (CC BY 4.0). Fonts: Inter and Archivo, under the
+  SIL Open Font License, in OFL-licence.txt.

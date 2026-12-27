@@ -1,39 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <title>Plant Setup Guide: approvals and incentives for Indian plants</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Approvals, timelines, incentives, risks and compliance for cement, steel, chemical, petrochemical and captive energy plants in seven Indian states.">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23F9EE2F'/%3E%3Cpath d='M5 26V14h6v12M13 26V6h5v20M20 26V11l7 5v10' fill='%23111'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=2">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var t;try{t=localStorage.getItem("plant-setup-guide-v1-theme")}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})()</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c81e25'/%3E%3Cpath d='M5 25V14h6v11M13 25V7h5v18M20 25V12l7 4v9' fill='%23ffe27a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main" data-skip>Skip to the page content</a>
-<header class="top">
-  <div class="top-in">
-    <a class="brand" href="#start"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#F9EE2F"/><path d="M5 26V14h6v12M13 26V6h5v20M20 26V11l7 5v10" fill="#111"/></svg><span>Plant Setup Guide</span></a>
-    <form class="find" role="search" id="find"><label class="sr" for="q">Search every document and tracker</label><input id="q" type="search" placeholder="Search every document" autocomplete="off"><button type="submit">Search</button></form>
-    <button type="button" class="askbtn" data-act="chat" aria-expanded="false" aria-controls="chat">Ask a question</button>
-  </div>
+<header class="top"><div class="top-in">
+  <a class="brand" href="#start"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a3141a"/><stop offset="1" stop-color="#dc6414"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#bg)"/><path d="M5 25V14h6v11M13 25V7h5v18M20 25V12l7 4v9" fill="#ffe27a"/></svg><span>Plant Setup Guide</span></a>
   <nav class="tabs" aria-label="Main"><ul id="tabs"></ul></nav>
-</header>
+  <button type="button" class="ib" id="look" data-act="finder" aria-label="Search" title="Search ( / )"></button>
+  <button type="button" class="ib" id="theme" data-act="theme"></button>
+  <button type="button" class="ib menu" id="menu" data-act="menu" aria-label="Menu" aria-expanded="false"></button>
+</div></header>
 <section class="proj" id="proj" aria-label="Your project"></section>
 <main id="main" tabindex="-1"><p class="loading">Loading the project files…</p>
 <noscript><p>This site runs in your browser and needs JavaScript switched on.</p></noscript></main>
 <footer class="foot" id="foot"></footer>
-<aside id="chat" class="chat" hidden aria-label="Ask a question"></aside>
+<button type="button" class="askbtn" data-act="chat" aria-expanded="false" aria-controls="chat"></button>
+<aside id="chat" class="chat" hidden aria-label="Help"></aside>
+<dialog id="finder" aria-label="Search"><form class="find" role="search" id="find"><label class="sr" for="q">Search every document and tracker</label><input id="q" type="search" placeholder="Search approvals, documents, risks" autocomplete="off"><button type="submit" class="btn s">All results</button><button type="button" class="btn s" data-act="unfind">Close</button></form><div id="hits"></div></dialog>
+<div id="tip" class="tip" hidden></div>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <div id="toast" class="toast" hidden></div>
 <script>
-var SITE={d:{},w:{},add:function(k,o){SITE.d[k]=o},load:function(k){if(SITE.d[k])return Promise.resolve(SITE.d[k]);if(SITE.w[k])return SITE.w[k];return SITE.w[k]=new Promise(function(ok,no){var s=document.createElement('script');s.src=k.split('/').pop()+'.js';s.onload=function(){SITE.d[k]?ok(SITE.d[k]):no(new Error('Could not read '+k))};s.onerror=function(){delete SITE.w[k];s.remove();no(new Error('Could not load data/'+k+'.js. Check that the whole site folder was uploaded.'))};document.head.appendChild(s)})}};
+var SITE={d:{},w:{},add:function(k,o){SITE.d[k]=o},load:function(k){if(SITE.d[k])return Promise.resolve(SITE.d[k]);if(SITE.w[k])return SITE.w[k];return SITE.w[k]=new Promise(function(ok,no){var s=document.createElement('script');s.src=k.split('/').pop()+'.js';s.onload=function(){SITE.d[k]?ok(SITE.d[k]):no(new Error('Could not read '+k))};s.onerror=function(){delete SITE.w[k];s.remove();no(new Error('Could not load '+k.split('/').pop()+'.js. Check that every file of the site was uploaded.'))};document.head.appendChild(s)})}};
 </script>
-<script src="engine.js?v=2"></script>
-<script src="app.js?v=2"></script>
-<script src="views.js?v=2"></script>
-<script src="chat.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="views.js?v=3"></script>
+<script src="chat.js?v=3"></script>
 <script>APP.start()</script>
 </body>
 </html>
